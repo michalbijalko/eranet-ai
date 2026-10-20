@@ -24,6 +24,7 @@ fix(EP-13001, EP-13002): correct supplier qualification date validation
 | Feature | Story | Dev |
 |---|---|---|
 | New predefined offer requirement "Informačný list" for IRA and OVS | `EP-13669` | `EP-13670` |
+| Bug: deadlines and declaration not saved when sending the Outlook task fails | `EP-13669` | `EP-13672` |
 
 <!-- Add a row per ticket pair as work arrives. -->
 
