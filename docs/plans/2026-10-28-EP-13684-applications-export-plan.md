@@ -491,3 +491,28 @@ B and F are independent after section 2 is agreed: run `executor-backend` (B1-B1
 9. **Audit log port:** the Slovak log line in the ported `AuditLogServiceImpl` stays verbatim (identical to master).
 
 **Remaining before deployment (user action, not a planning question):** run the three read-only SQL checks from section 3 item 8 (does `audit_log` / the `create_audit_log_table` changelog row already exist; are there files in the free-form domain `ParticipantConditionSupplierInput`).
+
+## 9. Changes after the independent reviews (2026-10-29)
+
+These notes supersede the older wording in sections B6-B8, F2 and F3.
+
+- **Streamer content access:** file bytes are read through `FileService.getDirectFileAsStreamByIdSoftDeleted` (no per-file user lookup or soft-delete check; the id list already comes from a `softDeleted = false` query). A new one-method interface `ExportFileContentSource` decouples the streamer from the EJB.
+- **Pure assembly:** moved into `ExportPlanAssembler`; `ParticipationApplicationExportPlanner` only loads data and delegates. The applicants rule is applied in Java (`selectApplicants`): all applications of the procurement are loaded and filtered by `deliveryDatetime != null` OR `type == TYPE_BY_BUYER`.
+- **Supplier folder name:** `Company.name` unless it is blank after cleaning, then `ParticipationApplication.companyName`, then `neznamy_dodavatel`.
+- **Sanitiser:** also removes Unicode format characters (`\p{Cf}`, incl. U+200B, U+200C, U+200D, U+202E) and treats `\p{Z}` (e.g. NBSP) as whitespace.
+- **Tests:** 101 JUnit 4.6 tests in five classes (sanitiser 26, assembler 30, streamer 11, CSV writer 21, registry 13), also mutation-checked by the executor. Re-run by the main session on JDK 8: 101 run, 0 failures, 0 errors.
+- **Frontend:** request set-up wrapped in try/catch so the busy flag is always reset; `isApplicationsExportDeadlinePassed()` drives the tooltip; `ontimeout` removed and `onabort` added; object URL revoked after 40 s.
+
+Known and accepted:
+
+- A file soft-deleted between plan building and streaming is still exported.
+- The `(2)` suffix can push a name up to 4 characters past the 120 cap.
+- The Windows 260-character path limit is not handled.
+- Missing files are skipped silently (server log only).
+- Removing U+200C/U+200D can alter names in some scripts.
+- The client keeps a pre-existing stale-state risk if a regular ZIP "prepare" is started while an export runs (not fixed in this ticket).
+
+Before or at deployment (user): run the three SQL checks from section 3 item 8, and make sure Liquibase has run before the first export (otherwise the export does its planning and then fails with 500 on the audit insert).
+
+- **Button markup (user decision during manual testing):** the button is written inline in the second branch of `participationApplication.html`; the partial `exportApplicationsButton.html` and its `ng-include` were dropped, because only one place needs it (supersedes F4/F5 and the "partial must be committed" note).
+- **Button placement (user decision during manual testing):** the button sits in the same row as "add application", in a right-aligned `col-8` section; the `shouldBeDisabled()` hide was moved from the whole row to the left `col-4` section only (supersedes the "own row" wording in F5).
