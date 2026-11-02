@@ -41,6 +41,7 @@ fix(EP-13001, EP-13002): correct supplier qualification date validation
 | Print of message in communication shows no content (single-ticket commit, no Dev sub-task) | `EP-13639` | — |
 | Statistics: confidentiality agreement attribute reads the NDA checkbox (single-ticket commit, no Dev sub-task) | `EP-13663` | — |
 | Contract and statistics: note field limit 5000 → 10000 | `EP-13689` | `EP-13692` |
+| Login session timeout 30 minutes → 4 hours | `EP-13690` | `EP-13694` |
 
 <!-- Add a row per ticket pair as work arrives. -->
 
