@@ -618,6 +618,7 @@ Pred testom vygenerovať checklist skillom `acceptance-test-checklist` z tejto t
 | O2 | Je tiket EP-13704 v Jira bez zmeny oproti návrhu? | **Overené (6. 11. 2026):** bez zmeny (posledná úprava 09:51, rovnaký popis). |
 | O3 | Súhlas so zásahmi do lokálnych DB: seed perf DB (V2), indexy na perf DB (V4), prípadné odstránenie ručných indexov (Z13), `configS.bat` na `public_trnavavuc` pre V7 | **Súhlas daný (6. 11. 2026).** Z13: v perf DB žiadne ručné indexy nie sú (overené `information_schema.statistics`). |
 | O4 | Index na `system_user.delegate_for_external_request_responsible_id` | **Predvolené: nepridávať** (mimo návrhu, malá tabuľka) |
+| O5 | Karty „Všetky" a „Na schválenie" zdieľajú kľúč WebStorage `yearlyExternalRequestsCollecting`; po O1 by sa uložená strana preniesla aj na druhú kartu a pri menšom počte strán by tabuľka ostala prázdna (pätička ide späť len o 1 stranu). | **Rozhodnuté (6. 11. 2026):** stranu obnoviť len pri návrate na tú istú kartu. `storeFilterAndDoReload` uloží `help.storedRouteFilter = $routeParams.filter`, `restoreFilterOrApplyConfiguredPaging` pri inej karte nastaví stranu 1. Filtre sa medzi kartami prenášajú ďalej ako doteraz (rozdelenie kľúčov by zmenilo aj správanie filtrov). Ručný test T02b. Po review klienta pribudla kontrola rozsahu: ak uložená strana leží mimo uloženého `totalCount`, zoznam začne na strane 1 (inak by na prvom otvorení ostala prázdna tabuľka, pätička stranu potichu zníži bez načítania). |
 
 ## 9. Odovzdanie a commity
 
