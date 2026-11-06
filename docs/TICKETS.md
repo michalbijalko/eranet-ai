@@ -28,6 +28,7 @@ fix(EP-13001, EP-13002): correct supplier qualification date validation
 | WOPI — oprava otvárania príloh v online editore Office 365 (bug) | EP-13620 | — (bug ticket, bez páru) |
 | Externé požiadavky – Konfig: pozorovateľ vidí tlačidlo „Vykonať FK" | EP-13354 | EP-13618 |
 | Požiadavky CPS – Rozšírené vyhľadávanie (popup „Rozšírený filter") | EP-13665 | EP-13666 |
+| Externé požiadavky – optimalizácia načítavania zoznamu | EP-13704 | EP-13706 |
 
 <!-- Add a row per ticket pair as work arrives. -->
 
