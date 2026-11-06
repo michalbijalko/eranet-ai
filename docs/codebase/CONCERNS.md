@@ -113,6 +113,13 @@
 - **Files:** `publicERANET-server/pom.xml` lines 56–59, 52–54
 - **Fix approach:** Upgrade to `opensaml` 4.x and `java-saml-core` 3.x; the API is not backward-compatible — the `SAMLClient.java` implementation must be rewritten.
 
+### External Request List Visibility Depends on a Client-Supplied Filter
+
+- **Severity:** HIGH
+- **Issue:** `POST webresources/sc/externalRequest/query` limits rows to what the current user may see only when the request contains the `visibleForCurrentUser` or `myWaitingForConfirmation` filter. `ExternalRequestService.findAllInternal` rewrites these filters to the current user, but if both are omitted it runs the query without any visibility predicate, so any logged-in user can list every external request by sending a hand-made request. The client always sends one of the filters, so normal use is not affected. The logic dates from 2021. It was found during the EP-13704 review (2026-11-06), which did not change it.
+- **Files:** `publicERANET-server/src/main/java/sk/innovis/eranetpublic/server/service/ExternalRequestService.java` lines 399–416 (`findAllInternal`); `publicERANET-server/src/main/java/sk/innovis/eranetpublic/server/dao/ExternalRequestDao.java` lines 102–110 (`getWhere`, predicates added only when the filter is present)
+- **Fix approach:** In `findAllInternal`, apply `visibleForCurrentUser` for the current user when neither filter is present (users with full access keep their entitlement through `dispatchVisibilityUnion`), and check that other callers of `findAllInternal`/`findAllInternalForce` that need unrestricted access do not go through the REST path. Needs its own EP ticket.
+
 ---
 
 ## Outdated / Vulnerable Java Dependencies
