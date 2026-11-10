@@ -26,6 +26,7 @@ fix(EP-13001, EP-13002): correct supplier qualification date validation
 | New predefined offer requirement "Informačný list" for IRA and OVS | `EP-13669` | `EP-13670` |
 | Bug: deadlines and declaration not saved when sending the Outlook task fails | `EP-13669` | `EP-13672` |
 | Export of procurement and application attachments to ZIP (system administrator) | `EP-13684` | `EP-13685` |
+| Support: send the Dopyt result also to suppliers who submitted an offer without receiving a call (single ticket, no Dev sub-task — commit as `fix(EP-13731): ...`) | `EP-13731` | — |
 
 <!-- Add a row per ticket pair as work arrives. -->
 
