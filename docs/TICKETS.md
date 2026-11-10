@@ -29,6 +29,7 @@ fix(EP-13001, EP-13002): correct supplier qualification date validation
 | Externé požiadavky – Konfig: pozorovateľ vidí tlačidlo „Vykonať FK" | EP-13354 | EP-13618 |
 | Požiadavky CPS – Rozšírené vyhľadávanie (popup „Rozšírený filter") | EP-13665 | EP-13666 |
 | Externé požiadavky – optimalizácia načítavania zoznamu | EP-13704 | EP-13706 |
+| Externé požiadavky – administrátor nevie pridať zodpovednú osobu | EP-13738 | EP-13741 |
 
 <!-- Add a row per ticket pair as work arrives. -->
 
