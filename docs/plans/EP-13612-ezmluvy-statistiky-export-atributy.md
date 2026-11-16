@@ -81,6 +81,7 @@ Pridajú sa **na koniec**, za dynamické stĺpce zaškrtávacích polí. Existuj
 ## Mimo rozsahu — známe medzery
 - Export ignoruje filter „Začiatok účinnosti“ (`signingDatetime`) zo zoznamu.
 - Filter v exporte, ktorý nič nenájde, sa pri prieniku zahodí a export vráti viac zmlúv.
+- Filter Aktívna/Neaktívna s oboma hodnotami vytvorí prázdny `WHERE` (chyba SQL). Prázdny zoznam organizačných zložiek vytvorí `IN ()`.
 - Ostatné služby majú ďalších ~47 volaní `createStatement()`. Audit SQL injection je samostatná úloha.
 - Štatistiky eZmlúv nefiltrujú podľa oprávnení používateľa, prístup obmedzuje len rola. Tento stav sa nemení.
 - Filter roka v Štatistikách eZmlúv je nedokončený: `procurementIdsByYear` sa nenapĺňa.
