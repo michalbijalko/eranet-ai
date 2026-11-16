@@ -23,6 +23,9 @@ História sa zobrazuje v plnom rozsahu, rovnako ako ju vidí správca kontraktov
 
 ### Klient — `scripts/controllers/econtracts/editEcontract.js`
 - Do `currentUserIsApprovalInAnyStartedStep` doplniť podmienku, že aktivita nie je v stave „nezačatá“ (`approvalStatus` ≠ NotStarted).
+- Ignorovať kroky so stavom `ECONTRACT_CONFIRMANCE_STEP_CANCELED`.
+  `cancelActivity` pri zrušení pridá do aktivity krok so zrušujúcim používateľom (autor, vlastník alebo správca).
+  Bez tejto podmienky by autor videl ikonku aj v stave zrušená, čo je v rozpore s AC 8. Zistené pri teste.
 - Podmienka nezávisí od stavu eZmluvy, preto ikonka zostáva aj v stavoch schválená, zamietnutá a zrušená (AC 7).
 - Autor, pozorovateľ, správca a pripomienkujúci: bez zmeny (AC 8–10).
 
