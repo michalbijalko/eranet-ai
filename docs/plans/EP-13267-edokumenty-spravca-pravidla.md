@@ -37,9 +37,9 @@
 3. **Plné práva v rozsahu:** všetko, čo sa týka konkrétneho dokumentu.
    - Patrí sem zobrazenie, úprava hlavičky a viditeľnosti, aktivity, presun a zrušenie krokov, súbory, komentáre, zmazanie a zrušenie dokumentu.
    - Kontrola `getContractManager()` v eDokumentoch sa nahradí kontrolou rozsahu správcu eDokumentov. Správca kontraktov tým stratí práva v eDokumentoch, v súlade s AC 17.
-4. **Globálne nastavenia modulu** smie meniť **len globálny správca** (checkbox), rovnako ako dnes. Ide o predvoľby pripomienkovania a schvaľovania a šablóny.
-   - *Dočasné rozhodnutie, čaká sa na vyjadrenie analytika.*
-   - Na serveri sa doplní chýbajúca kontrola pri vytváraní, úprave a mazaní šablón.
+4. **Globálne nastavenia modulu** (predvoľby pripomienkovania a schvaľovania a šablóny) smie meniť globálny správca (checkbox) **alebo ktokoľvek s priradením správcu**, bez ohľadu na jeho pravidlá.
+   - Rozhodnutie analytika z 17.11.2026 nahrádza pôvodné „len checkbox“.
+   - Na serveri sa doplní chýbajúca kontrola pri vytváraní, úprave a mazaní šablón aj predvolieb.
 5. **Architektúra:** **samostatné tabuľky a kód pre eDokumenty** (variant B).
    - Logika je dnes rovnaká ako v EP-13747, ale do budúcna sa môže líšiť.
    - EP-13747 riešenie skopíruje pre eZmluvy.
@@ -102,8 +102,16 @@
 - **Práva v UI:** miesta, ktoré dnes používajú `isEdocumentManager()` pre konkrétny dokument (tabuľka, detail, aktivity), prejdú na `edocument.currentUserIsManager`. Globálne nastavenia a šablóny ostanú na `isEdocumentManager()` (checkbox).
 - Nové prekladové kľúče sú v angličtine, slovenské texty len v `sk.js` / `en.js`.
 
+## Doplnené počas implementácie (rozhodnutia používateľa)
+- **Detail, kópia, PDF a `saveToProcurement`:** eDokument mimo viditeľnosti vráti **404**, nie 403. Klient pri každej odpovedi 403 používateľa odhlási. Akcie nad viditeľným dokumentom bez oprávnenia vracajú 403.
+- **Filtre viditeľnosti od klienta** (`userId`, `visibleForOrganizationDirectory`, `conceptVisibility`, `isSendToCez`, `includeSoftDeleted`, `managerScope*`) server odstráni ešte pred pridaním vlastných. Rozsah správcu ide do DAO cez pole, ktoré sa nedá poslať z JSON.
+- **SQL injection v exporte eDokumentov** (`findAllInternalForExcel`) je opravená cez `PreparedStatement`.
+- **Nastavenia modulu** (predvoľby a šablóny): globálny správca alebo ktokoľvek s priradením (analytik).
+
 ## Mimo rozsahu — známe medzery
 - Súborové endpointy (`getFile`, `loadFileDescriptions`, `loadVersions`, `getVersionFile`) zostávajú bez kontroly práv. Používa ich aj `planning/downloadEdocument` a WOPI.
+- Denný plánovač `EdocumentScheduleService.everyDay` beží bez prihláseného používateľa a padá na NPE vo viditeľnosti. Ide o pôvodnú chybu.
+- `%` a `_` vo filtroch exportu fungujú ako zástupné znaky `LIKE`. Je to pôvodné správanie.
 - Mŕtvy kód s `isContractManager()` v `planning/editNotificationsEdocument.html` (skrytý dialóg) sa nemení.
 - Pribúdajúce hodnoty číselníkov sa do existujúcich pravidiel nedopĺňajú automaticky. Je to vedomé rozhodnutie podľa zadania.
 - Odstránenie pôvodného checkboxu rieši EP-13748.
