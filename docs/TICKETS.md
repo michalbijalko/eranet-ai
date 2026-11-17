@@ -32,6 +32,7 @@ fix(EP-13001, EP-13002): correct supplier qualification date validation
 | Externé požiadavky – administrátor nevie pridať zodpovednú osobu | EP-13738 | EP-13741 |
 | eZmluvy – história dokumentu pre schvaľovateľa/nadriadeného (epik EP-13744) | EP-13269 | EP-13272 |
 | eZmluvy – dopracovanie atribútov do Štatistík a exportu (epik EP-13744) | EP-13612 | EP-13751 |
+| eDokumenty – osoba zodpovedná za správu, pravidlá (epik EP-13744) | EP-13267 | EP-13276 |
 
 <!-- Add a row per ticket pair as work arrives. -->
 
