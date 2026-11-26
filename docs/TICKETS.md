@@ -34,6 +34,7 @@ fix(EP-13001, EP-13002): correct supplier qualification date validation
 | eZmluvy – dopracovanie atribútov do Štatistík a exportu (epik EP-13744) | EP-13612 | EP-13751 |
 | eDokumenty – osoba zodpovedná za správu, pravidlá (epik EP-13744) | EP-13267 | EP-13276 |
 | eZmluvy – osoba zodpovedná za správu, pravidlá (epik EP-13744) | EP-13747 | EP-13749 |
+| Štatistiky / eZmluvy – preklep „Finančý limit" v stĺpci „Zmluva viazaná na" (bug, epik EP-13744) | EP-13852 | — (bug ticket, bez páru) |
 
 <!-- Add a row per ticket pair as work arrives. -->
 
