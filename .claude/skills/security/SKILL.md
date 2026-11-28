@@ -1,16 +1,16 @@
 ---
 name: security
-description: Security guidelines for SEAS - role-based access, secrets handling, input sanitization, and the rule that sensitive config never lives in code. Use whenever adding endpoints, handling credentials, integrating external systems, or when the user mentions "security", "oprávnenia", "API kľúč", "roly".
+description: Security guidelines for ZSSK - role-based access, secrets handling, input sanitization, and the rule that sensitive config never lives in code. Use whenever adding endpoints, handling credentials, integrating external systems, or when the user mentions "security", "oprávnenia", "API kľúč", "roly".
 ---
 
 # Security
 
-SEAS is a public-procurement platform with legal obligations. These rules are mandatory.
+ZSSK is a public-procurement platform with legal obligations. These rules are mandatory.
 
 ## Hard rules
 
-- **No secrets in code.** OIDC `ClientSecret`, SMTP passwords, and any API credentials
-  live in the `Setting` table (DB-driven config), not in source files. Never commit them.
+- **No secrets in code.** SMTP credentials live in WildFly JNDI (`java:global/smtp.*`) and
+  API credentials in the `Setting` table (DB-driven config), not in source files. Never commit them.
 - **Never call external/third-party systems from the browser.** All outbound calls to UVO,
   EKS, URSO, ProEBiz (SOAP), or any other external system go through the Java server.
   The AngularJS client only calls `webresources/sc/...` on our own backend.
@@ -34,9 +34,10 @@ SEAS is a public-procurement platform with legal obligations. These rules are ma
 
 ## Input sanitization
 
-- `FindParametersSanitizer` (JAX-RS interceptor) strips forbidden filter fields from
-  `FindParameters` objects. Ensure new query parameters that must be server-controlled are
-  registered there and cannot be overridden by a client request.
+- There is **no sanitizing interceptor** in this instance — the only JAX-RS request filter
+  in `interceptor/` is `RolesAllowedRequestFilter` (role check). Server-controlled filter
+  fields in `FindParameters` must be enforced explicitly in the service method, never taken
+  from the client request.
 - Validate and reject malformed input at the REST layer; don't pass unvalidated data into
   JPA queries.
 
@@ -44,8 +45,8 @@ SEAS is a public-procurement platform with legal obligations. These rules are ma
 
 | Secret | Location |
 |--------|----------|
-| OIDC ClientId, ClientSecret, TenantId, etc. | `Setting` table (DB) |
-| SMTP host, port, login, password | `Setting` table (DB) |
+| JWT verification for `api/v1` | `JWTVerificationService` config — never in the client |
+| SMTP host, port, login, password | WildFly JNDI `java:global/smtp.*` |
 | UVO / EKS API credentials | `Setting` table (DB) |
 | SAML signing keystores | `META-INF/alice2.jks` (test), `prod.jks` (prod) — committed |
 | Aspose license | `META-INF/Aspose.Total.Java.lic` — committed |

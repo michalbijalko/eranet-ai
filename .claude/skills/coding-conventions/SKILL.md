@@ -1,6 +1,6 @@
 ---
 name: coding-conventions
-description: SEAS codebase conventions - JavaScript (AngularJS 1.5 ES5) and Java (Java EE 7). Use whenever writing, editing, refactoring, or reviewing code. Apply so generated code fits the existing codebase and reads as if written by the team.
+description: ZSSK codebase conventions - JavaScript (AngularJS 1.5 ES5) and Java (Java EE 7). Use whenever writing, editing, refactoring, or reviewing code. Apply so generated code fits the existing codebase and reads as if written by the team.
 ---
 
 # Coding conventions
@@ -181,7 +181,7 @@ public class ExampleEntity implements Serializable, HasId {
 ```
 
 - `@Transient` for computed fields not persisted to DB.
-- Lombok `@Data` / `@Getter` / `@Setter` acceptable for new or helper classes.
+- Lombok is not on the classpath in this instance — write plain getters/setters.
 
 ### Error handling (server)
 
