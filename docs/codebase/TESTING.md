@@ -1,10 +1,10 @@
 # Testing Patterns
 
-**Analysis Date:** 2026-06-03
+**Analysis Date:** 2026-11-28
 
 ## Summary
 
-This project has **minimal test coverage**. The client has Karma/Jasmine infrastructure configured but only a single stub spec file exists. The server has a `src/test/java` directory that is completely empty. No test files of any kind exist in the server module. Testing is configured but largely absent in practice.
+This project has **minimal test coverage**. The client has Karma/Jasmine infrastructure configured and **two** spec files: the broken Yeoman scaffold stub and one real controller spec (`pricesSupplierInputSpec.js`, 7 tests). The server declares JUnit 4.6 (test scope) but its `src/test/java` directory is completely empty — zero server test classes. Testing is configured but largely absent in practice.
 
 ---
 
@@ -12,7 +12,7 @@ This project has **minimal test coverage**. The client has Karma/Jasmine infrast
 
 ### Test Framework
 
-**Runner:** Karma 0.12.31
+**Runner:** Karma `~0.12.31` (run through `grunt-karma ~0.10.1`)
 - Unit config: `publicERANET-client/karma.conf.js`
 - E2E config: `publicERANET-client/karma-e2e.conf.js`
 
@@ -37,7 +37,7 @@ grunt karma        # Runs karma unit config directly (singleRun: true in Gruntfi
 **Unit tests:**
 - Location: `publicERANET-client/test/spec/` (recursive)
 - Pattern matched by Karma: `test/spec/**/*.js`
-- Mock files: `test/mock/**/*.js` (directory exists in Karma config but no mock files are present)
+- Mock files: `test/mock/**/*.js` (referenced in Karma config, but the `test/mock/` directory does not exist)
 
 **E2E tests:**
 - Pattern in e2e config: `test/e2e/**/*.js`
@@ -50,14 +50,16 @@ publicERANET-client/test/
 ├── runner.html            # Legacy e2e test runner HTML (references angular-scenario.js)
 └── spec/
     └── controllers/
-        └── main.js        # Single stub spec file (scaffold-generated)
+        ├── main.js        # Stub spec file (scaffold-generated, broken)
+        └── procurement/evaluationPhase/criteriaSupplierInput/
+            └── pricesSupplierInputSpec.js   # Real spec for PricesSupplierInputController (7 tests)
 ```
 
-The entire test suite consists of **one generated spec file** with a single trivial test.
+The test suite consists of **two spec files**: the generated stub and one hand-written controller spec.
 
 ### Existing Test Structure
 
-The only actual spec (`publicERANET-client/test/spec/controllers/main.js`):
+The scaffold stub (`publicERANET-client/test/spec/controllers/main.js`):
 
 ```javascript
 'use strict';
@@ -85,10 +87,12 @@ describe('Controller: MainCtrl', function () {
 
 Note: `yoemanTestApp` does not exist in the actual application (the real module is `eranetPublic`). This test would **fail** if run against the actual codebase. It is a Yeoman scaffold artifact that was never updated.
 
+The real spec (`test/spec/controllers/procurement/evaluationPhase/criteriaSupplierInput/pricesSupplierInputSpec.js`) tests `shouldShowCriteriaAttachmentSection` of `PricesSupplierInputController`. It loads only `module('controllers')`, stubs every collaborator with `$provide.value(...)` (`Alerts`, `Procurements`, `ServerSettings`, `$translate`, `$uibModal`, ...), seeds `$rootScope` (`currentUser`, `currentProcurement`, helper functions) and instantiates the controller with `$controller(...)`. This is the pattern to copy for new specs.
+
 ### How Karma is Configured
 
 **Unit (karma.conf.js):**
-- Loads: Angular core, angular-mocks, angular-resource, angular-cookies, angular-sanitize, angular-route (from `app/bower_components/`)
+- Loads: Angular core, angular-mocks, angular-resource, angular-cookies, angular-sanitize, angular-route (from `app/bower_components/`) — note `angular-cookies` is not in `bower.json`, so that pattern matches nothing
 - Loads all app scripts: `app/scripts/*.js` and `app/scripts/**/*.js`
 - Loads: `test/mock/**/*.js` and `test/spec/**/*.js`
 - Browser: Chrome (not PhantomJS)
@@ -103,18 +107,23 @@ Note: `yoemanTestApp` does not exist in the actual application (the real module 
 
 ### Mocking Approach
 
-The `angular-mocks` package is loaded in `karma.conf.js` and available for use. The intended pattern (from the single existing spec) is:
+The `angular-mocks` package (Bower devDependency) is loaded in `karma.conf.js`. The working pattern (from `pricesSupplierInputSpec.js`) is:
 
 ```javascript
-beforeEach(module('eranetPublic'));  // load the module
+beforeEach(module('controllers'));  // load only the controllers module
+
+beforeEach(module(function ($provide) {
+    $provide.value('Alerts', { error: angular.noop, info: angular.noop });
+    // ...stub every injected service the controller uses
+}));
 
 beforeEach(inject(function ($controller, $rootScope) {
-    scope = $rootScope.$new();
-    MainCtrl = $controller('ControllerName', { $scope: scope });
+    $scope = $rootScope.$new();
+    $controller('ControllerName', { $scope: $scope });
 }));
 ```
 
-No actual mock files exist. The `test/mock/` directory is referenced in Karma config but is empty/absent.
+No shared mock files exist — stubs are inline per spec. The `test/mock/` directory is referenced in Karma config but absent.
 
 ### JSHint for Tests
 
@@ -150,23 +159,17 @@ before_script:
 
 **Build tool:** Maven 3 with `maven-compiler-plugin` 3.1 (Java source/target 1.8)
 
-**Test directory:** `publicERANET-server/src/test/java/` — **directory exists but contains no files**
+**Test directory:** `publicERANET-server/src/test/java/` — **directory exists but contains no files** (0 test classes)
 
-No test dependencies are declared in `publicERANET-server/pom.xml`:
-- No JUnit dependency
+Test dependencies in `publicERANET-server/pom.xml`:
+- `junit:junit` **4.6**, `<scope>test</scope>` — declared but unused
 - No Mockito dependency
 - No Arquillian dependency
-- No `surefire-plugin` configuration
+- No explicit `maven-surefire-plugin` configuration (Maven's default surefire would run, finding nothing)
 
-**Conclusion: Zero server-side tests exist. No test framework is configured.**
+**Conclusion: Zero server-side tests exist. Only an old JUnit 4 dependency is declared.**
 
-### eranet-domain module
-
-`publicERANET-server/eranet-domain/` — secondary module containing only a `src/main/resources/META-INF/` directory. No test directory, no Java sources, no test configuration.
-
-### public-eranet module
-
-`publicERANET-server/public-eranet/` — contains service classes under `src/main/java/sk/innovis/eranetpublic/server/service/` but no `src/test/` tree. No tests.
+The server is a single Maven module (no `eranet-domain` / `public-eranet` sub-modules in this checkout).
 
 ---
 
@@ -176,9 +179,9 @@ No test dependencies are declared in `publicERANET-server/pom.xml`:
 
 1. Update `test/spec/controllers/main.js` to reference `eranetPublic` (not `yoemanTestApp`)
 2. Install Karma CLI and Chrome (or switch to `PhantomJS` or `ChromeHeadless` for CI)
-3. Add `angular-mocks` to bower.json (verify it resolves from `bower_components/angular-mocks/`)
-4. Create `test/mock/` files for services the controllers depend on
-5. Pattern to use when writing new specs:
+3. `angular-mocks` is already a Bower devDependency — verify it resolves from `bower_components/angular-mocks/`; drop or add `angular-cookies` in `karma.conf.js`
+4. Optionally create `test/mock/` files for commonly stubbed services
+5. Minimal skeleton (for a fuller example with stubs, see `pricesSupplierInputSpec.js`):
 
 ```javascript
 'use strict';
@@ -205,7 +208,7 @@ describe('Controller: CompanyProfileController', function () {
 
 ### Server (Java)
 
-1. Add JUnit 4 or JUnit 5 to `pom.xml` `<scope>test</scope>` dependencies
+1. Upgrade the declared JUnit 4.6 (or move to JUnit 5) in `pom.xml`
 2. Add Mockito for mocking EJB/CDI injection points
 3. Add Arquillian if integration/container tests are needed (given `@Stateless` EJBs)
 4. Add `maven-surefire-plugin` configuration if custom test patterns required
@@ -222,4 +225,4 @@ No coverage requirements are enforced anywhere in the build.
 
 ---
 
-*Testing analysis: 2026-06-03*
+*Testing analysis: 2026-11-28 (re-verified for ZSSK)*

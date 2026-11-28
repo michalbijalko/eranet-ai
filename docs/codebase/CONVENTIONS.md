@@ -1,6 +1,6 @@
 # Coding Conventions
 
-**Analysis Date:** 2026-06-03
+**Analysis Date:** 2026-11-28
 
 ## Overview
 
@@ -30,14 +30,15 @@ Key JSHint rules in force:
 - Globals permitted without declaration: `angular`, `_`, `$`
 
 **Test files** use a relaxed `.jshintrc` at `publicERANET-client/test/.jshintrc`:
-- Same base rules, but adds Jasmine globals (`describe`, `it`, `expect`, `beforeEach`, `afterEach`, `inject`, `spyOn`, `jasmine`, `browser`) as allowed undeclared globals
+- Same base rules plus `"indent": 2`, and adds Jasmine globals (`describe`, `it`, `expect`, `beforeEach`, `afterEach`, `inject`, `spyOn`, `jasmine`, `browser`) as allowed undeclared globals
 
 **Formatter:** EditorConfig, configured in `publicERANET-client/.editorconfig`
 - Indent style: **tab** (not spaces)
 - Indent size: 4
 - End of line: LF
 - Charset: UTF-8
-- `*.js` files: single quotes
+- `max_line_length = off`, `trim_trailing_whitespace = false`, `insert_final_newline = false`
+- (Single quotes come from JSHint `quotmark`, not EditorConfig)
 
 ### Naming Patterns (JS)
 
@@ -140,13 +141,14 @@ angular.module('services').factory('ProcurementsResource', ['$resource',
     function ProcurementsResource($resource) {
         return $resource('webresources/sc/procurement/:procurementId', { procurementId: '@id' }, {
             query: { method: 'POST', url: 'webresources/sc/procurement/query' },
-            updateAttributes: { method: 'PATCH', ... }
+            copy: { method: 'PUT', url: 'webresources/sc/procurement/copy/' },
+            ...
         });
     }
 ]);
 ```
 
-All REST base paths start with `webresources/sc/`.
+Almost all REST base paths start with `webresources/sc/` (a handful use `webresources/config/`, `webresources/public/`, `webresources/wopi/`). The business factory is often in the same file (e.g. `Procurements` in `procurements.js`).
 
 ### Directive Pattern
 
@@ -182,7 +184,7 @@ Named inner functions for both the factory and the returned filter function.
 ### Error Handling (Client)
 
 - HTTP errors are handled centrally in `publicERANET-client/app/scripts/service/mainInterceptor.js` via an Angular HTTP interceptor factory registered on `$httpProvider.interceptors`
-- The interceptor handles 400, 401, 403, 404, 405, 500 status codes with translated error messages via `$translate`
+- The interceptor handles 400, 401, 403, 404, 405, 409, 500 status codes with translated error messages via `$translate`
 - Business errors are shown using `Alerts.error()` and `Alerts.longError()` from `publicERANET-client/app/scripts/service/alerts.js`
 - `Alerts` wraps `$.smallBox()` from the SmartAdmin theme
 
@@ -220,14 +222,18 @@ Sub-packages:
 - `service/excel` — Excel export helpers
 - `service/pdf` — PDF generation services
 - `service/logic` — standalone logic helpers
+- `service/help` — helper POJOs (e.g., `HarmonogramInterval`, `ProcurementManagementFilter`)
 - `service/supplier` — supplier-specific service logic
-- `interceptor` — JAX-RS reader interceptors
-- `exception` — JAX-RS `ExceptionMapper` providers
-- `annotation` — custom annotations (e.g., `@PATCH`)
-- `configuration` — CDI/EJB configuration beans
-- `saml` / `sso` — SAML/SSO authentication code
-- `serialization` — serialization DTOs for external integrations
+- `api` — separate external REST API layer (`api/rest` controllers on `BaseApiRestController`, `api/service` on `BaseApiService`, `api/dto`, `api/mapping` mappers, `api/exception`)
+- `interceptor` — `RolesAllowedRequestFilter` (JAX-RS `ContainerRequestFilter` enforcing `@RolesAllowed`/`@PermitAll`/`@DenyAll`)
+- `filter` — JAX-RS filters: `JWTAuthFilter` (`@JWTSecured`), `JWTAuthSessionInvalidateFilter`, `LogRequestFilter` (`@LogRequest`)
+- `exception` — `AccessLocalExceptionHandler` (`ExceptionMapper`) and `ValidationException`
+- `annotation` — custom annotations: `@PATCH`, `@JWTSecured`, `@LogRequest` (name bindings)
+- `configuration` — `AuctionConfiguration`
+- `saml` / `sso` — SAML 2.0 (OpenSAML) and ÚPVS SSO code (`UpvsSsoService`)
+- `serialization` — Jackson providers/serializers (`JacksonObjectMapperProvider`, `CustomJacksonJsonProvider`, `ByteArraySerializer`/`Deserializer`)
 - `ws` — WebSocket endpoints
+- Root: `LoggerProducer` (CDI SLF4J logger producer), `PublicConstants`, `Utils`
 
 ### Naming Patterns (Java)
 
@@ -257,8 +263,8 @@ Sub-packages:
 
 **BaseDao** (`publicERANET-server/src/main/java/sk/innovis/eranetpublic/server/dao/BaseDao.java`):
 - Abstract generic class `BaseDao<T>` extended by all concrete DAOs
-- Injects `EntityManager` via `@PersistenceContext(name = "PublicPU")`
-- Provides `create`, `find`, `update`, `delete` operations using JPA Criteria API
+- Injects `EntityManager` via `@PersistenceContext(name = "PublicPU")` (a reference name only; the single persistence unit is `PublicTestPU`)
+- Provides `create`, `find`, `update`, `delete`, `findAll(FindParameters)`, `getTotalCount` operations using JPA Criteria API
 
 **Concrete service example:**
 ```java
@@ -298,7 +304,7 @@ public class Addendum implements Serializable, HasAttachment, HasId {
 - Implement `Serializable`
 - `@Transient` fields used for computed or helper data sent to client
 - Public constant strings for property names (e.g., `AGREEMENT_ID_PROPERTY_NAME`, `FILE_REFERENCED_TYPE_NAME`)
-- Lombok `@Data`/`@Getter`/`@Setter` used in newer or helper classes (Lombok is on the classpath as v1.18.20)
+- Plain hand-written getters/setters — Lombok is **not** on the classpath in this instance
 
 ### Annotations
 
@@ -307,21 +313,21 @@ public class Addendum implements Serializable, HasAttachment, HasId {
 - `@PermitAll` — overrides class-level security for public endpoints
 - `@Path`, `@GET`, `@POST`, `@PUT`, `@DELETE`, `@PATCH` (custom annotation) — JAX-RS HTTP methods
 - `@Produces(MediaType.APPLICATION_JSON)` / `@Consumes(MediaType.APPLICATION_JSON)` — JSON in/out
-- `@Provider` — JAX-RS providers (exception mappers, interceptors)
+- `@Provider` — JAX-RS providers (exception mappers, request/response filters); registered manually in `ApplicationConfig`
 - Custom `@PATCH` annotation in `publicERANET-server/src/main/java/sk/innovis/eranetpublic/server/annotation/PATCH.java` since JAX-RS 2.0 did not include PATCH
 
 ### Error Handling (Server)
 
 - `AccessLocalException` (EJB security) → mapped to HTTP 403 by `AccessLocalExceptionHandler`
-- Business rule violations → `WebApplicationException` with appropriate `Response.Status`
-- Input sanitization via `FindParametersSanitizer` interceptor (`publicERANET-server/src/main/java/sk/innovis/eranetpublic/server/interceptor/FindParametersSanitizer.java`) which strips forbidden filter fields from `FindParameters` objects
+- Business rule violations → `WebApplicationException` (or the project's `ValidationException` subclass) with appropriate `Response.Status`
+- Role enforcement in the JAX-RS layer via `RolesAllowedRequestFilter` (`publicERANET-server/src/main/java/sk/innovis/eranetpublic/server/interceptor/RolesAllowedRequestFilter.java`), a backstop for the EJB security check; there is no `FindParameters` sanitizer interceptor in this instance
 - `logger.warn()` used when forbidden operations are attempted
 
 ### Logging (Server)
 
 - SLF4J via `slf4j-jdk14` binding
-- Logger injected via CDI: `@Inject protected Logger logger;`
-- Pattern: `logger.debug("Vkladam novy objekt {}", entity.toString())` (Slovak-language log messages throughout)
+- Logger (`org.slf4j.Logger`) injected via CDI: `@Inject protected Logger logger;`, produced by `LoggerProducer`
+- Pattern: `logger.debug("Vkladam novy objekt {}", entity.toString())` (from `BaseDao`; Slovak-language log messages throughout)
 - No structured logging framework (Logback, Log4j2)
 
 ### Comments (Java)
@@ -332,4 +338,4 @@ public class Addendum implements Serializable, HasAttachment, HasId {
 
 ---
 
-*Convention analysis: 2026-06-03*
+*Convention analysis: 2026-11-28 (re-verified for ZSSK)*
