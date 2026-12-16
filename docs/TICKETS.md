@@ -25,6 +25,7 @@ fix(EP-13001, EP-13002): correct supplier qualification date validation
 |---|---|---|
 | Equal approve/reject button width in request notification emails | EP-13282 | EP-13283 |
 | Processing deadline and resolution date in request statistics | EP-13884 | EP-13886 |
+| Financial limit for sub-threshold contract attribute on external requests | EP-13566 | EP-13567 |
 
 <!-- Add a row per ticket pair as work arrives. -->
 
