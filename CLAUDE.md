@@ -30,6 +30,7 @@ These rules are mandatory for **all** code work on PSK/ERANET. They exist becaus
 ### 3. Language — English-only (CRITICAL)
 - All code, identifiers, and **translation keys** must be in **English**.
 - Slovak appears **only in translation values**, never in code or keys.
+- **This rule is about code, not conversation.** Talk to the user in **Slovak** — from the first message of every session. English-only covers code, identifiers, translation keys, comments and commit messages; it never means replying to the user in English.
 
 ### 4. UI
 - Reuse the **existing system design** — copy components/styles already present. Do **not** create a new component library or redesign.
